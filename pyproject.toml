@@ -22,7 +22,7 @@ dynamic = ["version"]
 readme = "README.md"
 
 [project.scripts]
-moshi-server = "moshi.server:main"
+moshi-server = "moshi.server_counselplex:main"
 moshi-offline = "moshi.offline:main"
 
 [tool.setuptools.dynamic]
