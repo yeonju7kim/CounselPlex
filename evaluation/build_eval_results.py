@@ -27,11 +27,18 @@ THINK_OPEN  = "<think>"
 THINK_CLOSE = "</think>"
 
 
-def load_mono(path: Path) -> np.ndarray:
+def load_mono(path: Path, channel: int | None = None) -> np.ndarray:
+    """Read a wav as mono. If `channel` is given and the file has more than one
+    channel, return that channel instead of the average of all channels."""
     pcm, sr = sphn.read(str(path))
     pcm = np.asarray(pcm, dtype=np.float32)
     if pcm.ndim == 2:
-        pcm = pcm.mean(axis=0) if pcm.shape[0] > 1 else pcm[0]
+        if pcm.shape[0] == 1:
+            pcm = pcm[0]
+        elif channel is not None:
+            pcm = pcm[channel]
+        else:
+            pcm = pcm.mean(axis=0)
     return pcm, sr
 
 
@@ -135,7 +142,8 @@ def build_one(
             forced_mask = None
 
     in_pcm, in_sr = load_mono(input_wav)
-    out_pcm, out_sr = load_mono(offline_wav)
+    # moshi.offline writes stereo: ch 0 = seeker input, ch 1 = model output.
+    out_pcm, out_sr = load_mono(offline_wav, channel=1)
     assert in_sr == out_sr, f"sample rate mismatch: input={in_sr}, output={out_sr}"
     sr = in_sr
     frame_rate = float(timeline["frame_rate"])
